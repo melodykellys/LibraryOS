@@ -1,0 +1,11 @@
+# Local secrets and uploaded files
+.env
+.env.preview
+!.env.example
+/uploads/
+/node_modules/
+/dist/
+npm-debug.log*
+backend.md
+..md
+.env.example
