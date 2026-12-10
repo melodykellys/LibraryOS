@@ -1,3 +1,52 @@
+DO $$
+BEGIN
+  IF to_regclass('public.users') IS NOT NULL THEN
+    IF EXISTS (
+      SELECT 1
+      FROM information_schema.columns
+      WHERE table_schema = 'public'
+        AND table_name = 'users'
+        AND column_name = 'name'
+    ) THEN
+      CREATE SCHEMA IF NOT EXISTS studyos_legacy;
+      ALTER TABLE public.users SET SCHEMA studyos_legacy;
+    ELSE
+      RAISE EXCEPTION 'Unexpected existing public.users table; refusing to alter it';
+    END IF;
+  END IF;
+
+  IF to_regclass('public.files') IS NOT NULL THEN
+    IF EXISTS (
+      SELECT 1
+      FROM information_schema.columns
+      WHERE table_schema = 'public'
+        AND table_name = 'files'
+        AND column_name = 'storage_path'
+    ) THEN
+      CREATE SCHEMA IF NOT EXISTS studyos_legacy;
+      ALTER TABLE public.files SET SCHEMA studyos_legacy;
+    ELSE
+      RAISE EXCEPTION 'Unexpected existing public.files table; refusing to alter it';
+    END IF;
+  END IF;
+
+  IF to_regclass('public.activity') IS NOT NULL THEN
+    IF EXISTS (
+      SELECT 1
+      FROM information_schema.columns
+      WHERE table_schema = 'public'
+        AND table_name = 'activity'
+        AND column_name = 'actor_name'
+    ) THEN
+      CREATE SCHEMA IF NOT EXISTS studyos_legacy;
+      ALTER TABLE public.activity SET SCHEMA studyos_legacy;
+    ELSE
+      RAISE EXCEPTION 'Unexpected existing public.activity table; refusing to alter it';
+    END IF;
+  END IF;
+END
+$$;
+
 CREATE TABLE users (
   id UUID PRIMARY KEY,
   display_name TEXT NOT NULL,
