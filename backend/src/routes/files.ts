@@ -42,11 +42,11 @@ router.get(
   "/counts",
   requireAuth,
   asyncHandler(async (_req, res) => {
-    const result = await pool.query<{ exam: string; count: string }>(
-      `SELECT exam, COUNT(*)::text AS count
+    const result = await pool.query<{ exam: string; type: "json" | "pdf"; count: string }>(
+      `SELECT exam, type, COUNT(*)::text AS count
        FROM files
        WHERE status = 'active'
-       GROUP BY exam`,
+       GROUP BY exam, type`,
     );
     const counts: Record<(typeof allowedExams)[number], number> = {
       NECO: 0,
@@ -54,12 +54,21 @@ router.get(
       JAMB: 0,
       BECE: 0,
     };
+    const byType: Record<(typeof allowedExams)[number], { json: number; pdf: number }> = {
+      NECO: { json: 0, pdf: 0 },
+      WAEC: { json: 0, pdf: 0 },
+      JAMB: { json: 0, pdf: 0 },
+      BECE: { json: 0, pdf: 0 },
+    };
     for (const row of result.rows) {
       if (allowedExams.includes(row.exam as (typeof allowedExams)[number])) {
-        counts[row.exam as (typeof allowedExams)[number]] = Number(row.count);
+        const key = row.exam as (typeof allowedExams)[number];
+        const value = Number(row.count);
+        counts[key] += value;
+        byType[key][row.type] = value;
       }
     }
-    res.json({ ok: true, counts });
+    res.json({ ok: true, counts, byType });
   }),
 );
 
@@ -89,7 +98,7 @@ router.get(
     const result = await pool.query(
       `SELECT f.id, f.exam, f.type, f.subject, f.file_name AS "fileName",
               f.uploader_id AS "uploaderId", u.display_name AS "uploader",
-              f.size_bytes AS "sizeBytes", f.question_count AS "questionCount",
+              f.size_bytes::double precision AS "sizeBytes", f.question_count AS "questionCount",
               f.status, f.verified, f.uploaded_at AS "uploadedAt"
        FROM files f
        JOIN users u ON u.id = f.uploader_id

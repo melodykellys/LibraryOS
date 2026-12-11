@@ -3,13 +3,26 @@ import { Router } from "express";
 import { z } from "zod";
 import { asyncHandler } from "../async-handler.js";
 import { requireAdmin, requireAuth } from "../auth/middleware.js";
-import { inTransaction } from "../db.js";
+import { inTransaction, pool } from "../db.js";
 import { HttpError } from "../errors.js";
 
 const router = Router();
 const fileActionSchema = z.object({ fileId: z.string().uuid() });
 
 router.use(requireAuth, requireAdmin);
+
+router.get(
+  "/users",
+  asyncHandler(async (_req, res) => {
+    const result = await pool.query(
+      `SELECT id, display_name AS "displayName", email, role,
+              is_disabled AS "isDisabled", created_at AS "createdAt"
+       FROM users
+       ORDER BY created_at DESC, id`,
+    );
+    res.json({ ok: true, users: result.rows });
+  }),
+);
 
 router.post(
   "/delete",
