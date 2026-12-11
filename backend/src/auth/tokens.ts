@@ -1,5 +1,5 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
-import jwt from "jsonwebtoken";   
+import jwt from "jsonwebtoken";     
 import { config } from "../config.js";
 
 export function hashOneTimeToken(token: string): string {
