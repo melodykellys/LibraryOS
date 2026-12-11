@@ -1,0 +1,11 @@
+preview.md
+.env*
+.env.example
+.env.preview
+.env.local
+/node_modules
+/dist
+.next/
+out/
+npm-debug.log*
+*.tsbuildinfo
