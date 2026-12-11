@@ -5,7 +5,7 @@ import { pool } from "./db.js";
 
 await mkdir(config.UPLOAD_DIR, { recursive: true });
 
-const server = app.listen(config.PORT, () => {
+const server = app.listen(config.PORT, "0.0.0.0", () => {
   console.log(`StudyOS Library backend listening on port ${config.PORT}`);
 });
 

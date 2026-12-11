@@ -13,6 +13,7 @@ import filesRouter, { uploadErrorHandler } from "./routes/files.js";
 
 const app = express();
 const frontendOrigin = new URL(config.FRONTEND_URL).origin;
+app.set("trust proxy", 1);
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 30,
