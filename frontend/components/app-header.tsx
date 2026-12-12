@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
+import { StudyOSLogo } from "./studyos-logo";
 
 export function AppHeader() {
   const { user, logout } = useAuth();
@@ -16,7 +17,7 @@ export function AppHeader() {
   return (
     <header className="topbar">
       <Link href="/" className="brand" aria-label="StudyOS Library home">
-        <span className="brand-mark">S</span>
+        <StudyOSLogo size={34} className="brand-logo" priority />
         <span>StudyOS <strong>Library</strong></span>
       </Link>
       <nav className="topbar-nav" aria-label="Main navigation">

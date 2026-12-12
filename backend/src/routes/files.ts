@@ -1,6 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { createReadStream } from "node:fs";
-import { mkdir, readFile, rename, rm } from "node:fs/promises";
+import { mkdir, readFile, rm } from "node:fs/promises";
 import path from "node:path";
 import { Router, type NextFunction, type Request, type Response } from "express";
 import rateLimit from "express-rate-limit";
@@ -129,7 +128,6 @@ router.post(
   upload.single("file"),
   asyncHandler(async (req, res) => {
     const stagedPath = req.file?.path;
-    let storedPath: string | undefined;
 
     try {
       if (!req.file) {
@@ -188,41 +186,32 @@ router.post(
       const id = randomUUID();
       const activityId = randomUUID();
       const storageKey = `${id}.${type}`;
-      await mkdir(uploadDirectory, { recursive: true });
-      storedPath = path.join(uploadDirectory, storageKey);
-      await rename(stagedPath!, storedPath);
-
-      try {
-        await inTransaction(async (client) => {
-          await client.query(
-            `INSERT INTO files
-             (id, exam, type, subject, file_name, storage_key, uploader_id, size_bytes, question_count)
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
-            [
-              id,
-              exam.data,
-              type,
-              subject.data,
-              originalName,
-              storageKey,
-              req.user!.id,
-              content.length,
-              questionCount,
-            ],
-          );
-          await client.query(
-            `INSERT INTO activity_logs
-             (id, actor_id, action, file_id, exam, subject, question_count)
-             VALUES ($1, $2, 'added', $3, $4, $5, $6)`,
-            [activityId, req.user!.id, id, exam.data, subject.data, questionCount],
-          );
-          await client.query("SELECT pg_notify('activity_new', $1)", [activityId]);
-        });
-      } catch (error) {
-        await rm(storedPath, { force: true });
-        storedPath = undefined;
-        throw error;
-      }
+      await inTransaction(async (client) => {
+        await client.query(
+          `INSERT INTO files
+           (id, exam, type, subject, file_name, storage_key, content, uploader_id, size_bytes, question_count)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+          [
+            id,
+            exam.data,
+            type,
+            subject.data,
+            originalName,
+            storageKey,
+            content,
+            req.user!.id,
+            content.length,
+            questionCount,
+          ],
+        );
+        await client.query(
+          `INSERT INTO activity_logs
+           (id, actor_id, action, file_id, exam, subject, question_count)
+           VALUES ($1, $2, 'added', $3, $4, $5, $6)`,
+          [activityId, req.user!.id, id, exam.data, subject.data, questionCount],
+        );
+        await client.query("SELECT pg_notify('activity_new', $1)", [activityId]);
+      });
 
       res.status(201).json({
         ok: true,
@@ -256,21 +245,19 @@ router.get(
     }
 
     const result = await pool.query<{
-      storage_key: string;
       file_name: string;
-      type: "json" | "pdf";
+      type: "json" | "pdf"; 
+      content: Buffer | null;
     }>(
-      "SELECT storage_key, file_name, type FROM files WHERE id = $1 AND status = 'active'",
+      "SELECT file_name, type, content FROM files WHERE id = $1 AND status = 'active'",
       [id.data],
     );
     const file = result.rows[0];
     if (!file) {
       throw new HttpError(404, "File not found");
     }
-
-    const absolutePath = path.resolve(uploadDirectory, file.storage_key);
-    if (!absolutePath.startsWith(`${uploadDirectory}${path.sep}`)) {
-      throw new HttpError(500, "Invalid stored file path");
+    if (!file.content) {
+      throw new HttpError(404, "Stored file is unavailable");
     }
 
     const asciiName = file.file_name.replace(/[^\x20-\x7E]/g, "_").replace(/["\\]/g, "_");
@@ -283,16 +270,8 @@ router.get(
       `attachment; filename="${asciiName}"; filename*=UTF-8''${encodedName}`,
     );
     res.setHeader("X-Content-Type-Options", "nosniff");
-
-    const stream = createReadStream(absolutePath);
-    stream.on("error", (error) => {
-      if (!res.headersSent) {
-        res.status(404).json({ ok: false, error: "Stored file is unavailable" });
-      } else {
-        res.destroy(error);
-      }
-    });
-    stream.pipe(res);
+    res.setHeader("Content-Length", file.content.length);
+    res.end(file.content);
   }),
 );
 

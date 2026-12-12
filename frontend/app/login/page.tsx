@@ -6,6 +6,7 @@ import { Suspense, useEffect, useState, type FormEvent } from "react";
 import { apiRequest, apiUrl, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import type { User } from "@/lib/types";
+import { StudyOSLogo } from "@/components/studyos-logo";
 
 function LoginForm() {
   const router = useRouter();
@@ -75,11 +76,13 @@ function LoginForm() {
     <main className="auth-page">
       <section className="auth-aside">
         <Link href="/" className="brand auth-brand">
-          <span className="brand-mark">S</span>
+          <StudyOSLogo size={38} className="brand-logo" priority />
           <span>StudyOS <strong>Library</strong></span>
         </Link>
         <div className="auth-aside-copy">
-          <span className="auth-illustration" aria-hidden="true">L<span>+</span></span>
+          <span className="auth-illustration" aria-hidden="true">
+            <StudyOSLogo size={88} className="auth-hero-logo" />
+          </span>
           <p className="eyebrow">A BETTER WAY TO PREPARE</p>
           <h1>One library.<br />Every possibility.</h1>
           <p>Share trusted question banks and syllabus resources with your learning community.</p>
@@ -124,7 +127,10 @@ function LoginForm() {
           </a>
           <p className="auth-terms">By continuing, you agree to use shared study resources responsibly.</p>
         </div>
-        <span className="mobile-auth-brand">StudyOS Library <span>·</span> Learning, shared.</span>
+        <span className="mobile-auth-brand">
+          <StudyOSLogo size={24} className="mobile-brand-logo" />
+          StudyOS Library <span>·</span> Learning, shared.
+        </span>
       </section>
     </main>
   );
