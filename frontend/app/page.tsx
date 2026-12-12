@@ -7,6 +7,7 @@ import { ProtectedPage } from "@/components/protected-page";
 import { getExamCounts } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import type { Exam, ExamCounts } from "@/lib/types";
+import { StudyOSLogo } from "@/components/studyos-logo";
 
 const exams: Exam[] = ["NECO", "WAEC", "JAMB", "BECE"];
 
@@ -29,7 +30,7 @@ export default function HomePage() {
             <h1>Good to see you, {user?.displayName.split(" ")[0]}.</h1>
             <p className="welcome-copy">Find question banks and syllabus files, all in one place.</p>
           </div>
-          <div className="welcome-mark" aria-hidden="true">SL<span>↗</span></div>
+          <div className="welcome-mark"><StudyOSLogo size={108} className="welcome-logo" /></div>
         </section>
         {error && <p className="inline-notice notice-error">{error}</p>}
         <div className="section-title-row">
