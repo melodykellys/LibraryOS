@@ -15,6 +15,7 @@ function LoginForm() {
   const [displayName, setDisplayName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [passwordVisible, setPasswordVisible] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -111,7 +112,36 @@ function LoginForm() {
             </label>
             <label className="form-field">
               <span>Password</span>
-              <input className="text-input" type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete={mode === "login" ? "current-password" : "new-password"} required minLength={mode === "register" ? 12 : 1} />
+              <div className="password-input-wrap">
+                <input
+                  className="text-input"
+                  type={passwordVisible ? "text" : "password"}
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  autoComplete={mode === "login" ? "current-password" : "new-password"}
+                  required
+                  minLength={mode === "register" ? 12 : 1}
+                />
+                <button
+                  className="password-visibility"
+                  type="button"
+                  onClick={() => setPasswordVisible((visible) => !visible)}
+                  aria-label={passwordVisible ? "Hide password" : "Show password"}
+                  aria-pressed={passwordVisible}
+                >
+                  {passwordVisible ? (
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+                      <path d="M3 3l18 18M10.6 10.6a2 2 0 002.8 2.8" />
+                      <path d="M9.9 5.2A10.7 10.7 0 0112 5c5.5 0 9 7 9 7a15.7 15.7 0 01-3 3.8M6.2 6.2C3.9 7.8 3 12 3 12s3.5 7 9 7a10.7 10.7 0 004.1-.8" />
+                    </svg>
+                  ) : (
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+                      <path d="M3 12s3.5-7 9-7 9 7 9 7-3.5 7-9 7-9-7-9-7z" />
+                      <circle cx="12" cy="12" r="2.5" />
+                    </svg>
+                  )}
+                </button>
+              </div>
               {mode === "register" && <small>Use at least 12 characters.</small>}
             </label>
             {error && <p className="inline-notice notice-error" role="alert">{error}</p>}

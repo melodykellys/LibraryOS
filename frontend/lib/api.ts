@@ -46,7 +46,7 @@ export async function apiRequest<T>(
       cache: "no-store",
     });
   } catch {
-    throw new ApiError("Could not reach the backend. Check the API URL and server status.", 0); // The wordings here should change later when moving to production. to avoid reviewing any info
+    throw new ApiError("Could not reach the backend. Check the API URL and server status.", 0);
   }
 
   if (response.status === 401 && token && !skipAuthRedirect && typeof window !== "undefined") {

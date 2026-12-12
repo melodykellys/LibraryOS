@@ -208,6 +208,12 @@ h3 { margin-bottom: 7px; font-size: 16px; }
 .field-label, .form-field > span { display: block; margin-bottom: 7px; color: var(--text); font-size: 12px; font-weight: 650; }
 .text-input { width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 9px; outline: none; background: var(--surface); color: var(--text); font-size: 13px; }
 .text-input:focus { border-color: var(--green); box-shadow: 0 0 0 3px var(--green-soft); }
+.password-input-wrap { position: relative; }
+.password-input-wrap .text-input { padding-right: 46px; }
+.password-visibility { position: absolute; top: 50%; right: 7px; display: grid; width: 32px; height: 32px; place-items: center; transform: translateY(-50%); border: 0; border-radius: 7px; background: transparent; color: var(--muted); cursor: pointer; }
+.password-visibility:hover { background: var(--surface-soft); color: var(--text); }
+.password-visibility:focus-visible { outline: 2px solid var(--green); outline-offset: 1px; }
+.password-visibility svg { width: 18px; height: 18px; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.7; }
 .drop-zone { display: grid; min-height: 150px; place-items: center; align-content: center; gap: 7px; margin: 16px 0; padding: 18px; border: 1px dashed #b6c8bc; border-radius: 12px; background: var(--surface-soft); cursor: pointer; text-align: center; }
 .drop-zone-active { border-color: var(--green); background: var(--green-soft); }
 .drop-zone strong { max-width: 100%; overflow: hidden; color: var(--text); font-size: 13px; text-overflow: ellipsis; }
