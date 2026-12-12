@@ -10,7 +10,7 @@ const schema = z.object({
   GOOGLE_CLIENT_ID: z.string().min(1),
   GOOGLE_CLIENT_SECRET: z.string().min(1),
   GOOGLE_CALLBACK_URL: z.string().url(),
-  UPLOAD_DIR: z.string().min(1).default("./uploads"),
+  UPLOAD_DIR: z.string().min(1).optional(),
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
 });
 
@@ -23,4 +23,11 @@ if (!parsed.success) {
   throw new Error(`Invalid backend configuration:\n${issues}`);
 }
 
-export const config = parsed.data;
+const uploadDirectory =
+  parsed.data.UPLOAD_DIR ??
+  (parsed.data.NODE_ENV === "production" ? "/tmp/studyos-library-uploads" : "./uploads");
+
+export const config = {
+  ...parsed.data,
+  UPLOAD_DIR: uploadDirectory,
+};
