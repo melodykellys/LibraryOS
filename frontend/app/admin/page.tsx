@@ -93,7 +93,7 @@ export default function AdminPage() {
             ) : (
               <>
                 <div className="panel-heading"><div><p className="eyebrow">ACCOUNT ACCESS</p><h2>Library members</h2></div></div>
-                {users.length === 0 ? <div className="empty-state"><h3>No member accounts yet</h3></div> : (
+                {users.length === 0 ? <div className="empty-state"><h3>No member accounts yet.</h3></div> : (
                   <div className="member-list">
                     {users.map((user) => (
                       <article className="member-row" key={user.id}>
