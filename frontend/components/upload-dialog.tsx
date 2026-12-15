@@ -9,6 +9,14 @@ const MAX_JSON_BYTES = 10 * 1024 * 1024;
 const MAX_PDF_BYTES = 20 * 1024 * 1024;
 const requiredAnswers = new Set(["A", "B", "C", "D"]);
 
+function suggestSubjectFromFileName(fileName: string): string {
+  return fileName
+    .replace(/\.[^.]+$/, "")
+    .replace(/[_-]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 interface ValidationResult {
   questionCount: number;
   invalidQuestions: number[];
@@ -108,6 +116,7 @@ export function UploadDialog({
     }
 
     setFile(next);
+    setSubject((currentSubject) => currentSubject || suggestSubjectFromFileName(next.name));
     if (isJson) {
       try {
         setValidation(inspectQuestionJson(await next.text()));
@@ -205,6 +214,7 @@ export function UploadDialog({
             maxLength={120}
             required
           />
+          <small className="subject-suggestion-hint">Suggested from the filename. You can edit it before uploading.</small>
           <label
             className={`drop-zone ${dragging ? "drop-zone-active" : ""}`}
             htmlFor={fileInputId}

@@ -20,7 +20,7 @@ const MAX_JSON_SIZE = 10 * 1024 * 1024;
 const allowedExams = ["NECO", "WAEC", "JAMB", "BECE"] as const;
 const uploadLimiter = rateLimit({
   windowMs: 60 * 60 * 1000,
-  limit: 10,
+  limit: 30,
   keyGenerator: (req) => req.user?.id ?? req.ip ?? "unknown",
   standardHeaders: "draft-7",
   legacyHeaders: false,
