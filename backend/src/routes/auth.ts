@@ -1,4 +1,5 @@
-import { randomUUID } from "node:crypto";  
+import { randomUUID } from "node:crypto";
+import { Agent } from "node:https";
 import { Router } from "express";
 import bcrypt from "bcryptjs";
 import { OAuth2Client } from "google-auth-library";
@@ -12,7 +13,14 @@ import { createOneTimeToken, hashOneTimeToken, issueAccessToken } from "../auth/
 import type { AuthenticatedUser } from "../auth/types.js";
 
 const router = Router();
-const googleClient = new OAuth2Client(config.GOOGLE_CLIENT_ID);
+const googleClient = new OAuth2Client(
+  {
+    clientId: config.GOOGLE_CLIENT_ID,
+    clientSecret: config.GOOGLE_CLIENT_SECRET,
+    redirectUri: config.GOOGLE_CALLBACK_URL,
+    transporterOptions: { agent: new Agent({ family: 4 }) },
+  },
+);
 const emailSchema = z.string().email().max(254).transform((value) => value.trim().toLowerCase());
 const registrationSchema = z.object({
   displayName: z.string().trim().min(1).max(100),
@@ -171,29 +179,34 @@ router.get(
       throw new HttpError(400, "Google did not return an authorization code");
     }
 
-    const tokenResponse = await fetch("https://oauth2.googleapis.com/token", {
-      method: "POST",
-      headers: { "content-type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({
+    let idToken: string | null | undefined;
+    try {
+      const { tokens } = await googleClient.getToken({
         code: authorizationCode,
-        client_id: config.GOOGLE_CLIENT_ID,
-        client_secret: config.GOOGLE_CLIENT_SECRET,
         redirect_uri: config.GOOGLE_CALLBACK_URL,
-        grant_type: "authorization_code",
-      }),
-      signal: AbortSignal.timeout(10_000),
-    });
-    if (!tokenResponse.ok) {
-      throw new HttpError(401, "Google sign-in could not be completed");
+      });
+      idToken = tokens.id_token;
+    } catch (error) {
+      const status = getGoogleResponseStatus(error);
+      console.error("Google OAuth token exchange failed", {
+        status,
+        code: getGoogleErrorCode(error),
+      });
+      if (status !== undefined && status < 500) {
+        throw new HttpError(401, "Google sign-in could not be completed");
+      }
+      if (status !== undefined || isNetworkError(error)) {
+        throw new HttpError(503, "Google sign-in is temporarily unavailable. Please try again.");
+      }
+      throw error;
     }
 
-    const tokenBody = (await tokenResponse.json()) as { id_token?: unknown };
-    if (typeof tokenBody.id_token !== "string") {
+    if (typeof idToken !== "string") {
       throw new HttpError(401, "Google did not provide a valid identity token");
     }
 
     const ticket = await googleClient.verifyIdToken({
-      idToken: tokenBody.id_token,
+      idToken,
       audience: config.GOOGLE_CLIENT_ID,
     });
     const claims = ticket.getPayload();
@@ -348,6 +361,32 @@ async function findOrCreateGoogleUser(
 
 function isUniqueViolation(error: unknown): boolean {
   return typeof error === "object" && error !== null && "code" in error && error.code === "23505";
+}
+
+function getGoogleResponseStatus(error: unknown): number | undefined {
+  if (typeof error !== "object" || error === null || !("response" in error)) {
+    return undefined;
+  }
+  const response = error.response;
+  return typeof response === "object" &&
+    response !== null &&
+    "status" in response &&
+    typeof response.status === "number"
+    ? response.status
+    : undefined;
+}
+
+function getGoogleErrorCode(error: unknown): string | undefined {
+  if (typeof error !== "object" || error === null || !("code" in error)) {
+    return undefined;
+  }
+  return typeof error.code === "string" ? error.code : undefined;
+}
+
+function isNetworkError(error: unknown): boolean {
+  const code = getGoogleErrorCode(error);
+  return code !== undefined &&
+    ["ETIMEDOUT", "ECONNRESET", "ECONNREFUSED", "ENOTFOUND", "EAI_AGAIN"].includes(code);
 }
 
 export default router;
