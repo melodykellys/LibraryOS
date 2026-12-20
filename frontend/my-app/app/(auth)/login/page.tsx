@@ -49,7 +49,7 @@ export default function LoginPage() {
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-white">
             <Library className="h-5 w-5" />
           </span>
-          <div>
+          <div className="flex flex-wrap items-baseline gap-x-2">
             <h1 className="font-bold">StudyOS Library</h1>
             <p className="text-sm text-slate-500 dark:text-zinc-400">
               {mode === "login" ? "Welcome back" : "Create your account"}

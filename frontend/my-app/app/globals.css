@@ -24,3 +24,23 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+.sign-out-button svg {
+  transition: transform 180ms ease, opacity 180ms ease;
+}
+
+.sign-out-button:hover svg {
+  transform: translateX(2px);
+  opacity: 0.72;
+}
+
+.sign-out-button:active svg {
+  transform: translateX(4px);
+  opacity: 0.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sign-out-button svg {
+    transition: none;
+  }
+}
