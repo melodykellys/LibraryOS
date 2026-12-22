@@ -9,3 +9,5 @@ preview.md
 out/
 npm-debug.log*
 *.tsbuildinfo
+.info
+pxp/
