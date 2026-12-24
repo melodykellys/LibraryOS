@@ -20,7 +20,10 @@ export class ApiError extends Error {
 }
 
 export function apiUrl(path: string): string {
-  const base = process.env.NEXT_PUBLIC_API_URL?.trim();
+  const configuredBase = process.env.NEXT_PUBLIC_API_URL?.trim();
+  const base =
+    configuredBase ||
+    (process.env.NODE_ENV === "development" ? "http://localhost:5000" : "");
   if (!base) {
     throw new Error("NEXT_PUBLIC_API_URL is not configured for this frontend deployment.");
   }

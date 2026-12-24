@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { apiRequest, getActivities } from "@/lib/api";
+import { apiRequest, apiUrl, getActivities } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import type { ActivityItem } from "@/lib/types";
 
@@ -55,7 +55,7 @@ export function ActivityFeed() {
         });
         if (closed) return;
         source = new EventSource(
-          `${process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, "")}/api/activity/stream?ticket=${encodeURIComponent(ticket)}`,
+          apiUrl(`/api/activity/stream?ticket=${encodeURIComponent(ticket)}`),
         );
         source.addEventListener("activity:new", (event) => {
           try {

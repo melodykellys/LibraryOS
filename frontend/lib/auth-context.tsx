@@ -21,7 +21,14 @@ interface AuthContextValue {
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
-    
+const localPreviewStorageKey = "studyos-library-local-preview";
+const localPreviewUser: User = {
+  id: "local-preview-user",
+  displayName: "Local Preview",
+  email: "preview@example.test",
+  role: "user",
+};
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [token, setToken] = useState<string | null>(null);
@@ -29,6 +36,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let active = true;
+
+    if (process.env.NODE_ENV === "development") {
+      const previewRequested =
+        new URLSearchParams(window.location.search).get("preview") === "local";
+      if (previewRequested) {
+        window.sessionStorage.setItem(localPreviewStorageKey, "1");
+      }
+
+      if (window.sessionStorage.getItem(localPreviewStorageKey) === "1") {
+        setUser(localPreviewUser);
+        setLoading(false);
+        return () => {
+          active = false;
+        };
+      }
+    }
+
     const existing = getToken();
     if (!existing) {
       setLoading(false);
@@ -66,6 +90,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = useCallback(async () => {
     const currentToken = getToken();
+    if (process.env.NODE_ENV === "development") {
+      window.sessionStorage.removeItem(localPreviewStorageKey);
+    }
     clearToken();
     setToken(null);
     setUser(null);
