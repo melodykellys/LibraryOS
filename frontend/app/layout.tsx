@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Providers } from "@/components/providers";
+// @ts-expect-error CSS is loaded by Next.js and has no TypeScript declarations.
 import "./globals.css";
 
 export const metadata: Metadata = {
